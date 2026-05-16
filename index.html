@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lógicoo</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#0a0a0a;--bg2:#111;--bg3:#1a1a1a;--bg4:#222;--bg5:#2a2a2a;
+--border:#1e1e1e;--border2:#2e2e2e;--border3:#484848;
+--text:#f0f0f0;--dim:#666;--dim2:#aaa;
+--accent:#ea5e10;--accent2:#fb923c;--accent3:#fdba74;
+--glow:rgba(234,94,16,.3);
+--green-bg:#0f2018;--green-b:#22c55e;--green-t:#86efac;
+--yellow-bg:#1f1608;--yellow-b:#ca8a04;--yellow-t:#fde047;
+--red-bg:#1f0a0a;--red-b:#dc2626;--red-t:#fca5a5;
+--true-color:#4ade80;--false-color:#f87171;
+--cs:57px;--cg:7px;--cf:1.2rem;
+}
+body{background:var(--bg);color:var(--text);font-family:'Courier New',Courier,monospace;min-height:100vh;overflow-x:hidden}
+header{position:sticky;top:0;z-index:100;background:rgba(10,10,10,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--border2);padding:10px 20px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:1.6rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:.08em;filter:drop-shadow(0 0 12px rgba(234,94,16,.4))}
+.hbtns{display:flex;gap:8px}
+.hbtn{background:var(--bg4);border:1px solid var(--border2);color:var(--dim2);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:.8rem;font-family:inherit;transition:all .18s;letter-spacing:.04em}
+.hbtn:hover{background:var(--bg5);color:var(--text);border-color:var(--border3)}
+.modebar{background:var(--bg2);border-bottom:1px solid var(--border);padding:9px;display:flex;justify-content:center;gap:8px}
+.mbtn{background:var(--bg4);border:1px solid var(--border2);color:var(--dim2);padding:6px 20px;border-radius:20px;cursor:pointer;font-size:.82rem;font-family:inherit;font-weight:600;letter-spacing:.06em;transition:all .18s}
+.mbtn:hover{background:var(--bg5);color:var(--text);border-color:var(--border3)}
+.mbtn.active{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:var(--accent);color:#fff;box-shadow:0 0 14px var(--glow)}
+main{max-width:580px;margin:0 auto;padding:18px 16px 48px}
+.card{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;margin-bottom:16px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+.card-hd{background:var(--bg3);padding:8px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-hd-label{font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.card-hd-expr{font-size:.82rem;color:var(--accent2);letter-spacing:.1em}
+.ttable{width:100%;border-collapse:collapse;font-size:.88rem}
+.ttable th{background:var(--bg3);color:var(--accent2);padding:7px 6px;text-align:center;font-weight:700;border-bottom:1px solid var(--border);letter-spacing:.05em}
+.ttable th:last-child{background:rgba(234,94,16,.1);color:var(--accent3)}
+.ttable td{padding:5px 6px;text-align:center;border-bottom:1px solid var(--border)}
+.ttable tr:last-child td{border-bottom:none}
+.ttable tr:nth-child(even){background:rgba(255,255,255,.015)}
+.ttable tr:hover{background:rgba(234,94,16,.04)}
+.ttable td:last-child{background:rgba(234,94,16,.04);font-weight:600}
+.tv{color:var(--true-color);font-weight:700}
+.tf{color:var(--false-color)}
+.progress-area{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;padding:0 2px}
+.prog-label{font-size:.7rem;color:var(--dim);letter-spacing:.07em}
+.pdots{display:flex;gap:7px}
+.pdot{width:9px;height:9px;border-radius:50%;background:var(--border2);border:1px solid var(--border3);transition:all .3s}
+.pdot.done{background:var(--accent);border-color:var(--accent2);box-shadow:0 0 6px var(--glow)}
+.pdot.cur{background:var(--accent2);border-color:var(--accent3);width:11px;height:11px;box-shadow:0 0 10px rgba(251,146,60,.6)}
+.grid-area{display:flex;flex-direction:column;align-items:center;gap:var(--cg);margin-bottom:16px}
+.grow{display:flex;align-items:center;gap:var(--cg)}
+.cell{width:var(--cs);height:var(--cs);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:var(--cf);font-weight:700;border:2px solid var(--border2);background:var(--bg3);transition:border-color .2s,background .2s,box-shadow .2s;user-select:none}
+.cell.cvar{border-color:var(--border2);background:var(--bg4);color:var(--dim);font-size:calc(var(--cf)*0.85)}
+.cell.cop{cursor:pointer;border-color:var(--border3);color:var(--dim2);background:var(--bg2)}
+.cell.cop:hover:not(.locked-pre):not(.inactive){border-color:var(--accent);background:var(--bg4);color:var(--accent2);box-shadow:0 0 14px var(--glow)}
+.cell.cop.filled{border-color:var(--accent2);color:var(--accent3);background:rgba(234,94,16,.07);box-shadow:0 0 10px rgba(251,146,60,.2)}
+.cell.cop.locked-pre{border-color:rgba(34,197,94,.35);background:rgba(15,32,24,.7);color:rgba(134,239,172,.6);cursor:not-allowed}
+.cell.cop.inactive{cursor:default;opacity:.35}
+.cell.green{background:var(--green-bg);border-color:var(--green-b);color:var(--green-t);box-shadow:0 0 12px rgba(34,197,94,.25)}
+.cell.yellow{background:var(--yellow-bg);border-color:var(--yellow-b);color:var(--yellow-t);box-shadow:0 0 12px rgba(202,138,4,.25)}
+.cell.red{background:var(--red-bg);border-color:var(--red-b);color:var(--red-t);box-shadow:0 0 10px rgba(220,38,38,.2)}
+@keyframes cellFlip{0%{transform:scaleY(1)}42%{transform:scaleY(.04)}58%{transform:scaleY(.04)}100%{transform:scaleY(1)}}
+.flipping{animation:cellFlip .42s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes winBounce{0%,100%{transform:translateY(0) scale(1)}28%{transform:translateY(-12px) scale(1.05)}60%{transform:translateY(-5px) scale(1.02)}}
+.bounce{animation:winBounce .55s ease-in-out}
+@keyframes pulseBtn{0%,100%{box-shadow:0 0 0 0 rgba(234,94,16,.5),0 4px 16px rgba(234,94,16,.25)}50%{box-shadow:0 0 0 5px rgba(234,94,16,0),0 4px 16px rgba(234,94,16,.25)}}
+@keyframes fadeSlideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.confirm-wrap{display:flex;justify-content:center;margin-bottom:8px}
+.confirm-btn{padding:13px 48px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:1px solid var(--accent2);color:#fff;font-size:.92rem;font-family:inherit;font-weight:700;border-radius:10px;cursor:pointer;letter-spacing:.1em;transition:all .2s}
+.confirm-btn:not(:disabled){animation:pulseBtn 2.2s ease-in-out infinite}
+.confirm-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 24px rgba(234,94,16,.5)}
+.confirm-btn:active:not(:disabled){transform:translateY(0)}
+.confirm-btn:disabled{background:var(--bg3);border-color:var(--border2);color:var(--dim);cursor:not-allowed;animation:none;box-shadow:none}
+.msg-area{min-height:52px;text-align:center;padding:8px 16px}
+.msg{font-size:.95rem;animation:fadeSlideUp .4s ease-out}
+.msg.win{color:var(--green-t);font-weight:700}
+.msg.lose{color:var(--red-t);font-weight:700}
+.expr-reveal{font-size:1.35rem;margin-top:8px;color:var(--accent2);letter-spacing:.14em;filter:drop-shadow(0 0 10px var(--glow))}
+
+#picker-panel{
+  position:fixed;z-index:9999;
+  background:var(--bg4);border:1px solid var(--border3);border-radius:12px;
+  padding:8px;display:none;gap:6px;flex-wrap:wrap;width:136px;
+  box-shadow:0 12px 40px rgba(0,0,0,.85),0 0 20px var(--glow);
+}
+#picker-panel.open{display:flex}
+.pck-btn{
+  flex:1 0 calc(50% - 3px);
+  background:var(--bg3);border:1px solid var(--border3);color:var(--accent3);
+  font-size:1.3rem;font-family:inherit;font-weight:700;border-radius:7px;
+  padding:10px 0;cursor:pointer;transition:all .12s;text-align:center;
+}
+.pck-btn:hover{background:var(--accent);border-color:var(--accent2);color:#fff;transform:scale(1.06);box-shadow:0 0 12px var(--glow)}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(4px);z-index:500;display:none;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:14px;width:100%;max-width:480px;padding:24px;position:relative;margin:auto;box-shadow:0 20px 60px rgba(0,0,0,.8)}
+.modal h2{font-size:1.15rem;color:var(--accent2);margin-bottom:14px;letter-spacing:.1em}
+.modal h3{font-size:.75rem;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;margin:16px 0 6px}
+.modal p,.modal li{font-size:.84rem;color:var(--dim2);line-height:1.7}
+.modal ul{padding-left:16px}
+.modal li{margin-bottom:3px}
+.modal strong{color:var(--text)}
+.mclose{position:absolute;top:14px;right:16px;background:none;border:none;color:var(--dim);font-size:1.2rem;cursor:pointer;padding:4px 8px;border-radius:5px;font-family:inherit;line-height:1;transition:all .15s}
+.mclose:hover{color:var(--text);background:var(--bg4)}
+.mtable{width:100%;border-collapse:collapse;font-size:.8rem;margin:7px 0}
+.mtable th{background:var(--bg3);color:var(--accent2);padding:5px 8px;text-align:left}
+.mtable td{padding:5px 8px;border-bottom:1px solid var(--border);color:var(--dim2)}
+.mtable tr:last-child td{border-bottom:none}
+.legend{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.lrow{display:flex;align-items:center;gap:10px;font-size:.83rem;color:var(--dim2)}
+.lcell{width:34px;height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.95rem;font-weight:700;flex-shrink:0}
+.lcell.green{background:var(--green-bg);border:2px solid var(--green-b);color:var(--green-t)}
+.lcell.yellow{background:var(--yellow-bg);border:2px solid var(--yellow-b);color:var(--yellow-t)}
+.lcell.red{background:var(--red-bg);border:2px solid var(--red-b);color:var(--red-t)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.chip{background:var(--bg4);border:1px solid var(--border2);border-radius:4px;padding:2px 8px;font-size:.77rem;color:var(--dim2)}
+@media(max-width:420px){
+  :root{--cs:47px;--cg:4px;--cf:1.05rem}
+  .logo{font-size:1.3rem}
+  .mbtn{padding:5px 14px;font-size:.78rem}
+  #picker-panel{width:124px}
+  main{padding:14px 12px 40px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Lógicoo</div>
+  <div class="hbtns">
+    <button class="hbtn" id="help-btn">? Ajuda</button>
+    <button class="hbtn" id="new-btn">↺ Nova</button>
+  </div>
+</header>
+
+<div class="modebar">
+  <button class="mbtn active" data-mode="easy">Fácil</button>
+  <button class="mbtn" data-mode="medium">Médio</button>
+  <button class="mbtn" data-mode="hard">Difícil</button>
+</div>
+
+<main>
+  <div class="card">
+    <div class="card-hd">
+      <span class="card-hd-label">Tabela Verdade</span>
+      <span class="card-hd-expr" id="card-expr"></span>
+    </div>
+    <table class="ttable">
+      <thead><tr><th>P</th><th>Q</th><th>R</th><th>Resultado</th></tr></thead>
+      <tbody id="ttbody"></tbody>
+    </table>
+  </div>
+
+  <div class="progress-area">
+    <span class="prog-label" id="prog-label">Tentativa 1 de 5</span>
+    <div class="pdots" id="pdots"></div>
+  </div>
+
+  <div class="grid-area" id="grid-area"></div>
+
+  <div class="confirm-wrap">
+    <button class="confirm-btn" id="confirm-btn" disabled>Confirmar</button>
+  </div>
+
+  <div class="msg-area" id="msg-area"></div>
+</main>
+
+<div id="picker-panel">
+  <button class="pck-btn" data-op="∧">∧</button>
+  <button class="pck-btn" data-op="∨">∨</button>
+  <button class="pck-btn" data-op="→">→</button>
+  <button class="pck-btn" data-op="↔">↔</button>
+</div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <button class="mclose" id="mclose">✕</button>
+    <h2>Como Jogar</h2>
+
+    <h3>1. Objetivo</h3>
+    <p>Descubra os operadores lógicos ocultos da expressão em até 5 tentativas. A tabela verdade já está revelada — use-a como dica!</p>
+
+    <h3>2. Modos de Jogo</h3>
+    <ul>
+      <li><strong>Fácil:</strong> 3 termos, 2 operadores — P [?] Q [?] R</li>
+      <li><strong>Médio:</strong> 4 termos (com repetição), 3 operadores — ex: P [?] Q [?] P [?] R</li>
+      <li><strong>Difícil:</strong> 5 termos (com repetição), 4 operadores</li>
+    </ul>
+
+    <h3>3. Conectivos Disponíveis</h3>
+    <table class="mtable">
+      <thead><tr><th>Símbolo</th><th>Nome</th><th>Quando é Verdadeiro?</th></tr></thead>
+      <tbody>
+        <tr><td>∧</td><td>E (conjunção)</td><td>Só quando os dois lados são V</td></tr>
+        <tr><td>∨</td><td>OU (disjunção)</td><td>Quando pelo menos um lado é V</td></tr>
+        <tr><td>→</td><td>Se… Então</td><td>Falso apenas quando esq. é V e dir. é F</td></tr>
+        <tr><td>↔</td><td>Se e somente se</td><td>Quando os dois lados têm o mesmo valor</td></tr>
+      </tbody>
+    </table>
+    <div class="chips">
+      <span class="chip">V ∧ F = F</span><span class="chip">V ∨ F = V</span>
+      <span class="chip">V → F = F</span><span class="chip">F → F = V</span>
+      <span class="chip">V ↔ F = F</span>
+    </div>
+
+    <h3>4. Precedência</h3>
+    <p>Maior precedência agrupa primeiro: <strong>∧ > ∨ > → > ↔</strong>. Ex: P ∧ Q → R = (P ∧ Q) → R.</p>
+
+    <h3>5. Como Fazer uma Tentativa</h3>
+    <p>Clique nos campos <strong>[?]</strong> da linha ativa, escolha um conectivo e confirme. Os <strong>dois campos devem estar preenchidos</strong> para confirmar.</p>
+
+    <h3>6. Cores do Feedback</h3>
+    <div class="legend">
+      <div class="lrow"><div class="lcell green">∧</div> Verde — conectivo correto na posição certa (travado nas próximas)</div>
+      <div class="lrow"><div class="lcell yellow">∨</div> Amarelo — conectivo existe na expressão, mas posição errada</div>
+      <div class="lrow"><div class="lcell red">→</div> Vermelho — conectivo não existe na expressão oculta</div>
+    </div>
+
+    <h3>7. Estratégia</h3>
+    <p>Analise a tabela verdade antes de tentar. Se o resultado for F em toda linha onde P=V e Q=V, o conectivo entre P e Q provavelmente não é ∧.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+let _ac=null;
+function ac(){if(!_ac)try{_ac=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}return _ac;}
+function tone(freq,type,dur,vol,when){
+  try{
+    const ctx=ac();if(!ctx)return;
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=type;o.frequency.value=freq;
+    const t=ctx.currentTime+(when||0);
+    g.gain.setValueAtTime(vol,t);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+dur+.05);
+  }catch(e){}
+}
+const SND={
+  pick(){tone(680,'sine',.055,.16)},
+  confirm(){tone(360,'sine',.09,.18)},
+  green(){tone(740,'sine',.13,.26);tone(988,'sine',.18,.2,.075)},
+  yellow(){tone(520,'triangle',.18,.22)},
+  red(){tone(200,'sawtooth',.11,.12);tone(165,'sawtooth',.09,.1,.08)},
+  win(){[[523,.38],[659,.33],[784,.28],[1047,.26]].forEach(([f,v],i)=>tone(f,'sine',.4,v,i*.13))},
+  lose(){[[370,.28],[277,.24],[185,.2]].forEach(([f,v],i)=>tone(f,'triangle',.44,v,i*.22))},
+};
+
+const OPS=['∧','∨','→','↔'];
+
+function applyOp(a,b,op){
+  if(op==='∧')return a&&b;
+  if(op==='∨')return a||b;
+  if(op==='→')return !a||b;
+  return a===b;
+}
+
+function evalExpr(termVals,ops){
+  const v=termVals.slice(),o=ops.slice();
+  for(const[sym,rightAssoc]of[['∧',false],['∨',false],['→',true],['↔',false]]){
+    if(rightAssoc){
+      let i=o.length-1;
+      while(i>=0){
+        if(o[i]===sym){v.splice(i,2,applyOp(v[i],v[i+1],sym));o.splice(i,1);}
+        i--;
+      }
+    } else {
+      let i=0;
+      while(i<o.length){
+        if(o[i]===sym){v.splice(i,2,applyOp(v[i],v[i+1],sym));o.splice(i,1);}
+        else i++;
+      }
+    }
+  }
+  return v[0];
+}
+
+function buildTable(terms,ops){
+  const rows=[];
+  for(let pi=1;pi>=0;pi--)
+    for(let qi=1;qi>=0;qi--)
+      for(let ri=1;ri>=0;ri--){
+        const p=!!pi,q=!!qi,r=!!ri;
+        const map={P:p,Q:q,R:r};
+        rows.push({p,q,r,res:evalExpr(terms.map(t=>map[t]),ops)});
+      }
+  return rows;
+}
+
+function nonTrivial(terms,ops){
+  const t=buildTable(terms,ops).filter(r=>r.res).length;
+  return t>0&&t<8;
+}
+
+const VARS=['P','Q','R'];
+const MEDIUM_TERMS=[
+  ['P','Q','P','R'],['P','Q','Q','R'],['P','P','Q','R'],['P','Q','R','R'],
+  ['P','Q','R','P'],['Q','P','Q','R'],['P','R','Q','R'],['R','P','Q','P'],
+  ['P','Q','P','Q'],['Q','R','Q','R'],['P','P','Q','Q'],['R','R','P','Q'],
+  ['Q','P','R','Q'],['P','R','P','Q'],['R','Q','P','R'],
+];
+const HARD_TERMS=[
+  ['P','Q','R','P','Q'],['P','Q','P','R','Q'],['Q','P','Q','R','P'],
+  ['P','R','Q','P','R'],['Q','Q','P','R','Q'],['P','Q','R','Q','P'],
+  ['R','P','Q','R','P'],['P','P','Q','R','P'],['Q','P','R','Q','R'],
+  ['P','Q','Q','R','Q'],['R','Q','P','Q','R'],['P','R','P','Q','R'],
+  ['Q','R','P','Q','P'],['R','P','R','Q','P'],['P','Q','R','R','P'],
+];
+
+function rnd(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function rndOps(n){return Array.from({length:n},()=>rnd(OPS));}
+
+function generateAnswer(mode){
+  let terms,ops,tries=0;
+  if(mode==='easy'){
+    terms=['P','Q','R'];
+    do{ops=rndOps(2);}while(!nonTrivial(terms,ops)&&++tries<500);
+  } else if(mode==='medium'){
+    do{
+      terms=[...rnd(MEDIUM_TERMS)];
+      ops=rndOps(3);
+    }while(!nonTrivial(terms,ops)&&++tries<500);
+  } else {
+    do{
+      terms=[...rnd(HARD_TERMS)];
+      ops=rndOps(4);
+    }while(!nonTrivial(terms,ops)&&++tries<500);
+  }
+  return {terms,ops};
+}
+
+function calcFeedback(guess,ansOps){
+  const n=guess.length,res=new Array(n).fill('red');
+  const aUsed=new Array(n).fill(false),gUsed=new Array(n).fill(false);
+  for(let i=0;i<n;i++)
+    if(guess[i]===ansOps[i]){res[i]='green';aUsed[i]=true;gUsed[i]=true;}
+  for(let i=0;i<n;i++){
+    if(gUsed[i])continue;
+    for(let j=0;j<n;j++){
+      if(aUsed[j])continue;
+      if(guess[i]===ansOps[j]){res[i]='yellow';aUsed[j]=true;gUsed[i]=true;break;}
+    }
+  }
+  return res;
+}
+
+let mode='easy',answer,curRow,guesses,over,curGuess,lockedOps,numOps;
+let pickerTarget=null;
+
+function $id(id){return document.getElementById(id);}
+
+function renderProgress(){
+  const c=$id('pdots');c.innerHTML='';
+  for(let i=0;i<5;i++){
+    const d=document.createElement('div');
+    d.className='pdot'+(i<curRow?' done':i===curRow&&!over?' cur':'');
+    c.appendChild(d);
+  }
+  $id('prog-label').textContent=over?'':(`Tentativa ${curRow+1} de 5`);
+}
+
+function renderTable(){
+  const tb=$id('ttbody');tb.innerHTML='';
+  buildTable(answer.terms,answer.ops).forEach(row=>{
+    const tr=document.createElement('tr');
+    [row.p,row.q,row.r,row.res].forEach(v=>{
+      const td=document.createElement('td');
+      td.textContent=v?'V':'F';td.className=v?'tv':'tf';
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+
+  let s='';
+  answer.terms.forEach((t,i)=>{s+=t;if(i<numOps)s+=' [?] ';});
+  $id('card-expr').textContent=s;
+}
+
+function setCSSMode(m){
+  const s=document.documentElement.style;
+  if(m==='easy'){s.setProperty('--cs','57px');s.setProperty('--cg','7px');s.setProperty('--cf','1.2rem');}
+  else if(m==='medium'){s.setProperty('--cs','49px');s.setProperty('--cg','5px');s.setProperty('--cf','1.1rem');}
+  else{s.setProperty('--cs','41px');s.setProperty('--cg','4px');s.setProperty('--cf','1rem');}
+}
+
+function renderGrid(){
+  const ga=$id('grid-area');ga.innerHTML='';
+  for(let row=0;row<5;row++){
+    const rowDiv=document.createElement('div');rowDiv.className='grow';
+    answer.terms.forEach((term,i)=>{
+      const vc=document.createElement('div');
+      vc.className='cell cvar';vc.textContent=term;rowDiv.appendChild(vc);
+      if(i<numOps){
+        const oc=document.createElement('div');
+        oc.className='cell cop'+(row!==0?' inactive':'');
+        oc.id=`c${row}-${i}`;
+        const sp=document.createElement('span');sp.className='ctxt';sp.textContent='?';
+        oc.appendChild(sp);
+        oc.addEventListener('click',()=>onCellClick(row,i));
+        rowDiv.appendChild(oc);
+      }
+    });
+    ga.appendChild(rowDiv);
+  }
+}
+
+function activateRow(row){
+  for(let pos=0;pos<numOps;pos++){
+    const c=$id(`c${row}-${pos}`);if(!c)continue;
+    if(lockedOps[pos]!==null){
+      c.className='cell cop locked-pre';
+      c.querySelector('.ctxt').textContent=lockedOps[pos];
+      curGuess[pos]=lockedOps[pos];
+    } else {
+      c.className='cell cop active';
+      c.querySelector('.ctxt').textContent='?';
+    }
+  }
+  syncConfirm();
+}
+
+function syncConfirm(){
+  $id('confirm-btn').disabled=over||curGuess.some(v=>v===null);
+}
+
+function onCellClick(row,pos){
+  if(row!==curRow||over||lockedOps[pos]!==null)return;
+  showPicker(row,pos);
+}
+
+function showPicker(row,pos){
+  pickerTarget={row,pos};
+  const cell=$id(`c${row}-${pos}`);
+  const panel=$id('picker-panel');
+  panel.classList.add('open');
+  const rect=cell.getBoundingClientRect();
+  const pw=panel.offsetWidth||136,ph=panel.offsetHeight||120;
+  let top=rect.bottom+7;
+  if(top+ph>window.innerHeight-10)top=rect.top-ph-7;
+  let left=rect.left+(rect.width-pw)/2;
+  left=Math.max(8,Math.min(left,window.innerWidth-pw-8));
+  panel.style.top=top+'px';panel.style.left=left+'px';
+}
+
+function hidePicker(){
+  $id('picker-panel').classList.remove('open');
+  pickerTarget=null;
+}
+
+function pick(row,pos,op){
+  curGuess[pos]=op;
+  const c=$id(`c${row}-${pos}`);
+  if(c){c.className='cell cop filled';c.querySelector('.ctxt').textContent=op;}
+  SND.pick();hidePicker();syncConfirm();
+}
+
+function confirm(){
+  if(over||curGuess.some(v=>v===null))return;
+  SND.confirm();hidePicker();
+  const guess=[...curGuess];
+  guesses.push(guess);
+  const fb=calcFeedback(guess,answer.ops);
+  fb.forEach((f,i)=>{if(f==='green')lockedOps[i]=answer.ops[i];});
+  const row=curRow;curRow++;
+  animateReveal(row,guess,fb,()=>{
+    const won=fb.every(f=>f==='green');
+    const dead=curRow>=5;
+    if(won||dead){
+      over=true;renderProgress();
+      setTimeout(()=>{
+        const ma=$id('msg-area');ma.innerHTML='';
+        const m1=document.createElement('div');
+        m1.className='msg '+(won?'win':'lose');
+        m1.textContent=won?'Parabéns! Você descobriu!':'Sem tentativas! A expressão era:';
+        const m2=document.createElement('div');m2.className='expr-reveal';
+        m2.textContent=fmtExpr();
+        ma.appendChild(m1);ma.appendChild(m2);
+        if(won){
+          fb.forEach((_,i)=>{
+            const c=$id(`c${row}-${i}`);
+            if(c)setTimeout(()=>{c.classList.add('bounce');setTimeout(()=>c.classList.remove('bounce'),600);},i*100);
+          });
+          setTimeout(()=>SND.win(),80);
+        } else {setTimeout(()=>SND.lose(),80);}
+        syncConfirm();
+      },100);
+    } else {
+      renderProgress();
+      curGuess=lockedOps.map(v=>v);
+      activateRow(curRow);
+    }
+  });
+}
+
+function fmtExpr(){
+  let s='';
+  answer.terms.forEach((t,i)=>{s+=t;if(i<numOps)s+=' '+answer.ops[i]+' ';});
+  return s;
+}
+
+function animateReveal(row,ops,feedbacks,onDone){
+  const n=ops.length;
+  ops.forEach((_,i)=>{
+    const d=i*260,c=$id(`c${row}-${i}`);if(!c)return;
+    setTimeout(()=>{c.classList.add('flipping');},d);
+    setTimeout(()=>{
+      c.className=`cell cop ${feedbacks[i]} flipping`;
+      c.querySelector('.ctxt').textContent=ops[i];
+      if(feedbacks[i]==='green')SND.green();
+      else if(feedbacks[i]==='yellow')SND.yellow();
+      else SND.red();
+    },d+210);
+    setTimeout(()=>c.classList.remove('flipping'),d+440);
+  });
+  setTimeout(onDone,(n-1)*260+440+30);
+}
+
+function newGame(){
+  hidePicker();
+  answer=generateAnswer(mode);
+  numOps=answer.ops.length;
+  curRow=0;guesses=[];over=false;
+  curGuess=new Array(numOps).fill(null);
+  lockedOps=new Array(numOps).fill(null);
+  setCSSMode(mode);
+  renderTable();renderGrid();renderProgress();
+  $id('msg-area').innerHTML='';
+  syncConfirm();
+  activateRow(0);
+}
+
+document.querySelectorAll('.pck-btn').forEach(btn=>{
+  btn.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(pickerTarget)pick(pickerTarget.row,pickerTarget.pos,btn.dataset.op);
+  });
+});
+document.querySelectorAll('.mbtn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.mbtn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');mode=btn.dataset.mode;newGame();
+  });
+});
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.cop')&&!e.target.closest('#picker-panel'))hidePicker();
+});
+$id('confirm-btn').addEventListener('click',confirm);
+$id('new-btn').addEventListener('click',newGame);
+$id('help-btn').addEventListener('click',()=>$id('modal-overlay').classList.add('open'));
+$id('mclose').addEventListener('click',()=>$id('modal-overlay').classList.remove('open'));
+$id('modal-overlay').addEventListener('click',e=>{if(e.target===$id('modal-overlay'))$id('modal-overlay').classList.remove('open');});
+
+newGame();
+})();
+</script>
+</body>
+</html>
